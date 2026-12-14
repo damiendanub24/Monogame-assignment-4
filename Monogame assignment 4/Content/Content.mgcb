@@ -49,6 +49,13 @@
 /processorParam:Version=3.8.6.1
 /build:explosion.wav
 
+#begin LockChime.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:LockChime.wav
+
 #begin pliers.png
 /importer:TextureImporter
 /processor:TextureProcessor

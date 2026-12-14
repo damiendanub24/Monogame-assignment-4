@@ -11,7 +11,7 @@ namespace Monogame_assignment_4
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
 
-        Rectangle window, bombRect, pliersRect;
+        Rectangle window, bombRect, pliersRect, deactivateRect;
 
         SpriteFont timeFont;
 
@@ -19,13 +19,13 @@ namespace Monogame_assignment_4
 
         Texture2D bombTexture, bombBoomTexture, pliersTexture;
 
-        MouseState mouseState;
+        MouseState mouseState, prevmouseState;
 
-        SoundEffect explode;
+        SoundEffect explode, yay;
 
-        SoundEffectInstance explodeInstance;
+        SoundEffectInstance explodeInstance, yayInstance;
 
-        Boolean exploded;
+        Boolean exploded, deactivated;
 
         public Game1()
         {
@@ -48,6 +48,9 @@ namespace Monogame_assignment_4
             bombRect = new Rectangle(50, 50, 700, 400);
             seconds = 0;
             exploded = false;
+            pliersRect = new Rectangle();
+            deactivateRect = new Rectangle(10, 10, 250, 130);
+            deactivated = false;
         }
 
         protected override void LoadContent()
@@ -59,9 +62,11 @@ namespace Monogame_assignment_4
             timeFont = Content.Load<SpriteFont>("TimeFont");
             bombTexture = Content.Load<Texture2D>("bomb");
             bombBoomTexture = Content.Load<Texture2D>("boom");
-            pliersTexture = Content.Load<Texture2D>("pliers");
             explode = Content.Load<SoundEffect>("explosion");
             explodeInstance = explode.CreateInstance();
+            yay = Content.Load<SoundEffect>("LockChime");
+            yayInstance = yay.CreateInstance();
+
         }
 
         protected override void Update(GameTime gameTime)
@@ -72,29 +77,44 @@ namespace Monogame_assignment_4
             // TODO: Add your update logic here
 
             this.Window.Title = mouseState.Position.ToString();
-            seconds += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            prevmouseState = mouseState;
             mouseState = Mouse.GetState();
             pliersRect.Location = mouseState.Position;
-            _spriteBatch.Begin();
-            _spriteBatch.Draw(pliersTexture, pliersRect, Color.White);
-            _spriteBatch.End();
+            pliersTexture = Content.Load<Texture2D>("pliers");
+            pliersRect = new Rectangle(mouseState.X, mouseState.Y, 150, 150); 
+
            
-            if (mouseState.LeftButton == ButtonState.Pressed)
-            {
-                seconds = 0f;
-            }
             if (seconds >= 15)
             {
                 explodeInstance.Play();
                 seconds = 0f;
                 exploded = true;
             }
-
             if (exploded == true && explodeInstance.State == SoundState.Stopped)
             {
                 Exit();
             }
-            
+
+            if (prevmouseState.LeftButton == ButtonState.Released && mouseState.LeftButton == ButtonState.Pressed) ;
+            {
+                if (deactivateRect.Contains(mouseState.Position))
+                {
+                    deactivated = true;
+                }
+            }
+            if (deactivated == false)
+            {
+                seconds += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            }
+            if (deactivated == true)
+            {
+                yayInstance.Play();
+            }
+            if (deactivated == true && yayInstance.State == SoundState.Stopped)
+            {
+                Exit();
+            }
+
             base.Update(gameTime);
         }
 
@@ -112,6 +132,7 @@ namespace Monogame_assignment_4
             {
                 _spriteBatch.Draw(bombBoomTexture, bombRect, Color.White);
             }
+            _spriteBatch.Draw(pliersTexture, pliersRect, Color.White);
 
             _spriteBatch.End();
 
